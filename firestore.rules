@@ -1,0 +1,100 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidIconKey(key) {
+      return key is string && key in [
+        'payday', 'car', 'crescent', 'shield', 'celebration', 'travel',
+        'work', 'home', 'calendar', 'fitness', 'education', 'star',
+        'gift', 'heart', 'music', 'medical',
+        'bill', 'coffee', 'game', 'bag', 'pet', 'trophy',
+        'book', 'wrench', 'laptop', 'phone', 'camera', 'bell'
+      ];
+    }
+
+    function isValidRecurrence(recurrence) {
+      return recurrence is string && recurrence in [
+        'none', 'daily', 'weekly', 'biweekly', 'monthly', 'yearly'
+      ];
+    }
+
+    function isValidCountdownEvent(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 80 &&
+             data.targetEpochMillis is int &&
+             data.targetEpochMillis >= 0 &&
+             data.targetEpochMillis <= 4102444800000 &&
+             isValidIconKey(data.iconKey) &&
+             isValidRecurrence(data.recurrence) &&
+             (!('reminderOffsetMinutes' in data) || data.reminderOffsetMinutes == null || (data.reminderOffsetMinutes is int && data.reminderOffsetMinutes >= -1 && data.reminderOffsetMinutes <= 525600)) &&
+             (!('notes' in data) || data.notes == null || (data.notes is string && data.notes.size() <= 300)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/events/{eventId} {
+      allow get: if isSignedIn() && isValidId(userId) && isValidId(eventId) && request.auth.uid == userId;
+
+      allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidId(eventId) &&
+                       isValidCountdownEvent(incoming()) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'targetEpochMillis', 'iconKey', 'recurrence', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'targetEpochMillis', 'iconKey', 'recurrence', 'reminderOffsetMinutes', 'notes', 'createdAt', 'updatedAt'
+                       ]);
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidId(eventId) &&
+                       isValidCountdownEvent(incoming()) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'targetEpochMillis', 'iconKey', 'recurrence', 'reminderOffsetMinutes', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       (
+                         // Action: Edit countdown event fields
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'targetEpochMillis', 'iconKey', 'recurrence', 'reminderOffsetMinutes', 'notes', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && isValidId(eventId) && request.auth.uid == userId;
+    }
+  }
+}

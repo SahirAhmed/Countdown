@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Countdown</string>
+    <string name="tab_events">EVENTS</string>
+    <string name="tab_calendar">CALENDAR</string>
+    <string name="cd_open_menu">Open navigation menu</string>
+    <string name="cd_cloud_sync">Cloud sync status</string>
+    <string name="cd_toggle_theme">Toggle light and dark monochrome theme</string>
+    <string name="cd_sort_filter">Sort and filter events</string>
+    <string name="cd_add_event">Add new countdown event</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_edit_event">Edit event</string>
+    <string name="cd_delete_event">Delete event</string>
+    <string name="cd_previous_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+    <string name="sign_in_with_google">Sign in with Google (Cloud Sync)</string>
+    <string name="continue_local_only">Use Locally Without Cloud Sync</string>
+    <string name="sign_in_tagline">Track major events, milestones, and recurring dates on your device and home screen.</string>
+    <string name="support_title">Support</string>
+    <string name="widget_list_label">Countdown List</string>
+    <string name="widget_list_description">Scrollable monochrome list of your upcoming countdowns.</string>
+    <string name="widget_single_label">Countdown Tile</string>
+    <string name="widget_single_description">Compact single-event countdown tile for your home screen.</string>
+    <string name="widget_empty_message">No upcoming events. Tap to open Countdown.</string>
+    <string name="widget_select_event_title">Choose Event for Widget</string>
+    <string name="widget_select_event_subtitle">Pick the countdown to display on this home screen tile.</string>
+    <string name="widget_unconfigured">Tap to configure</string>
+</resources>

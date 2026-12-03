@@ -1,0 +1,104 @@
+{
+  "entities": {
+    "CountdownEvent": {
+      "title": "CountdownEvent",
+      "description": "A user-owned countdown event with optional recurring schedule, reminder offset, and monochrome icon key.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the event owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Event name shown in the timeline, calendar, and widgets (1 to 80 characters)."
+        },
+        "targetEpochMillis": {
+          "type": "integer",
+          "description": "Anchor target date and time in UTC epoch milliseconds."
+        },
+        "iconKey": {
+          "type": "string",
+          "description": "Validated monochrome icon identifier.",
+          "enum": [
+            "payday",
+            "car",
+            "crescent",
+            "shield",
+            "celebration",
+            "travel",
+            "work",
+            "home",
+            "calendar",
+            "fitness",
+            "education",
+            "star",
+            "gift",
+            "heart",
+            "music",
+            "medical",
+            "bill",
+            "coffee",
+            "game",
+            "bag",
+            "pet",
+            "trophy",
+            "book",
+            "wrench",
+            "laptop",
+            "phone",
+            "camera",
+            "bell"
+          ]
+        },
+        "recurrence": {
+          "type": "string",
+          "description": "Recurrence frequency for automatic rollover.",
+          "enum": [
+            "none",
+            "daily",
+            "weekly",
+            "biweekly",
+            "monthly",
+            "yearly"
+          ]
+        },
+        "reminderOffsetMinutes": {
+          "type": "integer",
+          "description": "Optional lead time in minutes before the event to fire a reminder notification (0 = at event time, up to 525600 = 1 year before; omitted or -1 when disabled)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional user notes up to 300 characters."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation; immutable."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and updates."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "targetEpochMillis",
+        "iconKey",
+        "recurrence",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/events/{eventId}": {
+      "schema": {
+        "$ref": "#/entities/CountdownEvent"
+      },
+      "description": "Per-user collection of countdown events isolated by authenticated UID."
+    }
+  }
+}
